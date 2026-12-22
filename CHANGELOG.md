@@ -12,6 +12,7 @@ drop — the snapshot pipeline is routine, not an event.
 
 | Tag | Date | One-liner |
 |---|---|---|
+| [Unreleased] | 2026-12-22 | Direct community-repo commits (not a sealed snapshot): 3-pane enterprise `/app` dashboard and `/console` with collapsible right navigation rail, `⌘K` command palette, scenario 2 (unauthorized access denied), and zero-config `./start.sh` |
 | [Unreleased] | 2026-08-18 | Direct community-repo commits (not a sealed snapshot): repository repositioned as the agent-governance kernel, reference dashboard at /app, rebuilt /console, BYO real-model path, governance-derived training & growth |
 | [v0.5.0-community] | 2026-08-17 | Framework adapters: n8n nodes, Dify schema, PyPI-ready Python package |
 | [v0.4.0-community] | 2026-08-17 | Governance gate API + zero-dependency Python client |
@@ -20,6 +21,40 @@ drop — the snapshot pipeline is routine, not an event.
 | [v0.1.0-community] | 2026-08-15 | First public snapshot: the governed runtime slice |
 
 ## [Unreleased] — direct community-repo commits
+
+### 2026-12-22 — 3-pane enterprise UI, right navigation rail, unauthorized-access scenario, `start.sh`
+
+Direct community-repo commits (not a sealed snapshot). Verified locally via
+`packages/backend` (11 files / 75 tests + `tsc`), `packages/dashboard`
+(7 files / 51 tests incl. 18 unified token-guard assertions + `vite build`),
+`check:boundary`, `check:i18n`, `scripts/start.test.mjs` (5 tests), and
+desktop (`1440×900`) browser preview inspection. Full Docker Compose live
+smoke was **not** re-run in this batch (Docker daemon was stopped locally).
+
+#### Added
+
+- **Collapsible right-side navigation & inspector rail (`]`)** in both `/app`
+  (`RightRail.tsx`) and `/console`: on-page section outline, live governance
+  snapshot counters, pending-approval queue preview, recent activity links,
+  risk policy legend (`L1` / `L3` / `DENY`), quick jump links and shortcuts.
+- **Global `⌘K` / `Ctrl+K` command palette** in both `/app`
+  (`CommandPalette.tsx`) and `/console` (native `<dialog>`) for keyboard
+  navigation across views, scenarios, employees, executions and actions.
+- **Enterprise table & audit tooling**: 4-cell KPI strip and segmented status
+  distribution bar on `/app` Overview (100% feed-derived); search, status
+  facet filters and client-side CSV/JSON export on executions ledgers; tabbed
+  detail inspector (`Timeline` / `Tool calls` / `Events`) with stacked layout
+  at `1440px` to avoid horizontal scroll; dedicated filter placeholders and
+  soft-wrapped JSON blocks in `/console`.
+- **Scenario 2 — unauthorized access denied**: registered
+  `demo.export_all_contacts` (intentionally never allow-listed) and seeded
+  `Restricted Analyst` (`allowedTools: ['demo.customer_lookup']`), wired in
+  the deterministic provider alongside `extractTask()` to strip executor
+  `<untrusted_data>` scaffolding from follow-up emails.
+- **Zero-config `./start.sh`** (`scripts/start.test.mjs` verified): generates
+  `0600` secrets into `.env.community.local` (git-ignored, never overwritten),
+  defaults `COMMUNITY_SOURCE_URL` to `NexusClawHQ/nexusclaw-agent-governance`,
+  and binds `compose.yml` to `127.0.0.1` by default.
 
 ### 2026-08-18 — repository repositioned as the governance kernel
 

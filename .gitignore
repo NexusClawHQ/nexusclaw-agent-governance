@@ -2,6 +2,7 @@ node_modules/
 dist/
 # Local secrets for the docker compose quick start (see .env.example)
 .env
+.env.community.local
 # Python build artifacts
 *.egg-info/
 __pycache__/

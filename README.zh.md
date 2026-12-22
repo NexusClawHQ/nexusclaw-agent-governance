@@ -72,18 +72,17 @@ update_customer = gov.wrap_tool(update_customer)        # 受治理 + 可审计
 **B — 运行参考实现**
 
 ```sh
-cp .env.example .env   # 把每个 replace-with-... 替换为本地密钥
-docker compose up --build
+./start.sh
 ```
 
-打开 **http://localhost:3000/console**（零依赖演示页）或
-**http://localhost:3000/app**（参考仪表盘），用种子账号 `demo` /
-`nexusclaw-demo` 登录，运行任务即可观察受治理闭环：L1 客户查询放行并审计、
-L3 跟进邮件暂停等待审批、批准后恢复执行、审计链全程可查。默认确定性剧本
-无需任何 LLM 凭证；设置 `.env` 中三个 `COMMUNITY_LLM_*` 变量（任意 OpenAI
-兼容端点：DeepSeek / 通义 / 豆包 / 智谱 / vLLM / Ollama）即可观察真实模型
-在相同治理门下运行——权限、护栏、L3 审批与审计链两种模式完全一致，
-部分配置会拒绝启动而不是静默降级。
+首次运行 `./start.sh` 会自动生成本地 `0600` 密钥至 `.env.community.local`（已被 git 忽略、重复运行不覆盖），默认仅绑定 `127.0.0.1:3000` 并启动 PostgreSQL、Redis 与后端（支持 `stop` / `reset` / `logs`）。也可以手工复制 `.env.example` 为 `.env` 后运行 `docker compose up --build`。
+
+打开 **http://localhost:3000/console**（零依赖三栏演示控制台）或 **http://localhost:3000/app**（三栏 React 治理仪表盘），用种子账号 `demo` / `nexusclaw-demo` 登录。两个入口均包含**可折叠右侧导航与检查器栏**（快捷键 `]`）、**`⌘K` 命令面板**、状态分面筛选与 CSV 导出，并内置两个确定性治理闭环场景：
+
+1. **销售线索跟进（`Follow-up Assistant`）**：L1 客户查询放行并审计 → L3 外发跟进邮件暂停等待审批 → 批准后恢复执行完成。
+2. **越权访问被拒（`Restricted Analyst`）**：仅授权 `demo.customer_lookup`；尝试调用已注册但未授权的 `demo.export_all_contacts` 时，默认拒绝机制直接拦下并写入审计链。
+
+默认确定性剧本无需任何 LLM 凭证；设置 `.env` 中三个 `COMMUNITY_LLM_*` 变量（任意 OpenAI 兼容端点：DeepSeek / 通义 / 豆包 / 智谱 / vLLM / Ollama）即可观察真实模型在相同治理门下运行——权限、护栏、L3 审批与审计链两种模式完全一致，部分配置会拒绝启动而不是静默降级。
 
 **C — 零配置评估（一条命令，无 .env、无 Postgres）**
 

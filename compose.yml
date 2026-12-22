@@ -30,7 +30,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD}
       DATABASE_NAME: ${DATABASE_NAME:-nexusclaw_community}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
-      COMMUNITY_SOURCE_URL: ${COMMUNITY_SOURCE_URL:?set COMMUNITY_SOURCE_URL}
+      COMMUNITY_SOURCE_URL: ${COMMUNITY_SOURCE_URL:-https://github.com/NexusClawHQ/nexusclaw-agent-governance}
       COMMUNITY_LLM_BASE_URL: ${COMMUNITY_LLM_BASE_URL:-}
       COMMUNITY_LLM_API_KEY: ${COMMUNITY_LLM_API_KEY:-}
       COMMUNITY_LLM_MODEL: ${COMMUNITY_LLM_MODEL:-}
@@ -42,7 +42,8 @@ services:
       redis:
         condition: service_started
     ports:
-      - "${COMMUNITY_PORT:-3000}:3000"
+      # Loopback by default: the seeded demo account is public.
+      - "${COMMUNITY_BIND:-127.0.0.1}:${COMMUNITY_PORT:-3000}:3000"
 
   # Anonymous 60-second demo surface (spec hosted-playground). Opt in with
   # `docker compose --profile playground up -d`; shares the stack but runs
@@ -60,7 +61,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD}
       DATABASE_NAME: ${DATABASE_NAME:-nexusclaw_community}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
-      COMMUNITY_SOURCE_URL: ${COMMUNITY_SOURCE_URL:?set COMMUNITY_SOURCE_URL}
+      COMMUNITY_SOURCE_URL: ${COMMUNITY_SOURCE_URL:-https://github.com/NexusClawHQ/nexusclaw-agent-governance}
       COMMUNITY_DEMO_SEED: "false"
       PLAYGROUND_PROFILE: "true"
       PORT: 3000

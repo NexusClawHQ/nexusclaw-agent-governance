@@ -90,20 +90,15 @@ No private code and no external LLM credential is needed for any of them.
 ### B — Run the reference slice
 
 ```sh
-cp .env.example .env
-# Edit .env: replace every replace-with-... value with a new local secret,
-# or with the HTTPS URL of the corresponding public source you will publish
-
-docker compose up --build
+./start.sh
 ```
 
-Open **http://localhost:3000/console** (the zero-dependency browser demo) or
-**http://localhost:3000/app** (the reference dashboard) and sign in with the
-seeded demo account (`demo` / `nexusclaw-demo`). Run the task to watch the
-governed scenario: an L1 customer lookup proceeds and is audited, an L3
-follow-up email pauses for your approval, and approving it resumes the
-execution — the audit chain is then inspectable in both frontends and via
-GraphQL.
+On first run, `./start.sh` generates local `0600` secrets in `.env.community.local` (git-ignored, never overwritten), binds to `127.0.0.1:3000`, and starts Postgres, Redis and the backend (`./start.sh stop`, `./start.sh reset`, `./start.sh logs`). You can also edit `.env` from `.env.example` and run `docker compose up --build` directly.
+
+Open **http://localhost:3000/console** (the zero-dependency 3-pane console) or **http://localhost:3000/app** (the 3-pane React governance dashboard) and sign in with the seeded demo account (`demo` / `nexusclaw-demo`). Both interfaces include a collapsible **right-side navigation & inspector rail** (`]`), a **`⌘K` command palette**, faceted execution search and CSV export. Two built-in deterministic scenarios run out of the box:
+
+1. **Sales lead follow-up (`Follow-up Assistant`)** — L1 customer lookup proceeds and is audited, then an L3 outbound follow-up email pauses for your approval and resumes once approved.
+2. **Unauthorized access denied (`Restricted Analyst`)** — only `demo.customer_lookup` is allow-listed; attempting the registered `demo.export_all_contacts` tool is blocked by deny-by-default and recorded on the audit chain.
 
 By default no external LLM credential is required (deterministic scenario).
 To watch a **real model** run under the same governance gates, set the three
