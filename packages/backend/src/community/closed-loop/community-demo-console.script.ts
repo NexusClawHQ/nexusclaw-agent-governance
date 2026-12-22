@@ -55,6 +55,7 @@ export const COMMUNITY_DEMO_CONSOLE_SCRIPT = `
       'rail.queue': '待审批预览', 'rail.quickNav': '快捷跳转', 'rail.legend': '风险图例', 'rail.shortcuts': '快捷键',
       'legend.L1': '只读放行并审计', 'legend.L3': '暂停等待人工审批', 'legend.DENY': '未授权默认拒绝',
       'cmd.trigger': '搜索或跳转…', 'cmd.empty': '无匹配条目', 'cmd.refresh': '刷新数据', 'cmd.rail': '切换右侧导航栏', 'cmd.lang': '切换语言',
+      'filter.audit': '按任务内容或编号筛选…', 'filter.approvals': '按工具名或执行编号筛选…',
       'common.back': '返回', 'common.retry': '重试中…',
       'status.pending': '待运行', 'status.running': '运行中',
       'status.guardrail_pending': '等待审批', 'status.done': '已完成',
@@ -111,6 +112,7 @@ export const COMMUNITY_DEMO_CONSOLE_SCRIPT = `
       'rail.queue': 'Pending queue', 'rail.quickNav': 'Quick jump', 'rail.legend': 'Risk legend', 'rail.shortcuts': 'Shortcuts',
       'legend.L1': 'Read-only, audited', 'legend.L3': 'Pauses for approval', 'legend.DENY': 'Ungranted, denied',
       'cmd.trigger': 'Search or jump…', 'cmd.empty': 'No matches', 'cmd.refresh': 'Refresh data', 'cmd.rail': 'Toggle right rail', 'cmd.lang': 'Switch language',
+      'filter.audit': 'Filter by input or run ID…', 'filter.approvals': 'Filter by tool or run ID…',
       'common.back': 'Back', 'common.retry': 'Retrying…',
       'status.pending': 'Pending', 'status.running': 'Running',
       'status.guardrail_pending': 'Awaiting approval', 'status.done': 'Done',
@@ -164,8 +166,8 @@ export const COMMUNITY_DEMO_CONSOLE_SCRIPT = `
     var nodes = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
     $('langToggle').textContent = lang === 'zh' ? 'EN' : '中文';
-    $('auditSearch').placeholder = t('cmd.trigger');
-    $('approvalSearch').placeholder = t('cmd.trigger');
+    $('auditSearch').placeholder = t('filter.audit');
+    $('approvalSearch').placeholder = t('filter.approvals');
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     applyRunHint();
   }

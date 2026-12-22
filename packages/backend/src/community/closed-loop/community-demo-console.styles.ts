@@ -260,7 +260,7 @@ export const COMMUNITY_DEMO_CONSOLE_STYLES = `
   .node-body .pair { margin: var(--sp-1) 0; }
   .node-body .pair .m { display: block; }
 
-  pre.json { background: var(--json-bg); color: var(--json-ink); padding: var(--sp-3); border-radius: var(--radius-md); overflow: auto; font-size: 12px; font-family: var(--font-mono); max-height: 280px; margin: var(--sp-1) 0; }
+  pre.json { background: var(--json-bg); color: var(--json-ink); padding: var(--sp-3); border-radius: var(--radius-md); overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12px; font-family: var(--font-mono); max-height: 280px; margin: var(--sp-1) 0; }
   .hl-key { color: var(--hl-key); } .hl-str { color: var(--hl-str); }
   .hl-num { color: var(--hl-num); } .hl-bool { color: var(--hl-bool); } .hl-null { color: var(--hl-null); }
 
