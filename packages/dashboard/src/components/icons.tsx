@@ -22,7 +22,12 @@ export type IconName =
   | 'crm'
   | 'sales'
   | 'analytics'
-  | 'integrations';
+  | 'integrations'
+  | 'search'
+  | 'panelRight'
+  | 'download'
+  | 'close'
+  | 'refresh';
 
 const PATHS: Record<IconName, string> = {
   overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -47,6 +52,11 @@ const PATHS: Record<IconName, string> = {
   sales: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
   analytics: 'M18 20V10M12 20V4M6 20v-6',
   integrations: 'M9 7V3m0 4h4M9 7a4 4 0 1 0 0 8v6m0-6H7m10 4v4m0-4a4 4 0 1 0 0-8V3m0 8h2',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  panelRight: 'M3 4h18v16H3zM15 4v16',
+  download: 'M12 3v12M7 10l5 5 5-5M4 20h16',
+  close: 'M6 6l12 12M18 6L6 18',
+  refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
 };
 
 export function Icon({ name }: { name: IconName }) {

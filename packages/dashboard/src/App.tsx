@@ -39,9 +39,12 @@ import {
   COMMERCIAL_MODULES,
 } from './views/CommercialPlaceholderView';
 import { Icon, type IconName } from './components/icons';
+import { RightRail } from './components/RightRail';
+import { CommandPalette } from './components/CommandPalette';
 
 const TOKEN_KEY = 'nexusclaw.dashboard.token';
 const LANG_KEY = 'nexusclaw.dashboard.lang';
+const RAIL_KEY = 'nexusclaw.dashboard.rail';
 const POLL_INTERVAL_MS = 3000;
 
 type Section =
@@ -219,6 +222,41 @@ export function App() {
   const [focusExecutionId, setFocusExecutionId] = useState<string | null>(null);
   const [modelSource, setModelSource] = useState<ModelSource | null>(null);
   const [growthAgentId, setGrowthAgentId] = useState<string | null>(null);
+  const [railOpen, setRailOpen] = useState<boolean>(() => {
+    const stored = window.localStorage.getItem(RAIL_KEY);
+    if (stored === '1') return true;
+    if (stored === '0') return false;
+    return true;
+  });
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  const toggleRail = useCallback(() => {
+    setRailOpen((current) => {
+      const next = !current;
+      window.localStorage.setItem(RAIL_KEY, next ? '1' : '0');
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const editing = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCmdOpen((open) => !open);
+        return;
+      }
+      if (!editing && event.key === ']') {
+        event.preventDefault();
+        toggleRail();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [token, toggleRail]);
 
   const t = useMemo(() => createTranslator(lang), [lang]);
   const feed = useCommunityFeed(token, refreshTick);
@@ -456,18 +494,33 @@ export function App() {
         executions={feed.executions}
         approvals={feed.approvals}
         onGo={go}
+        onOpenExecution={handleExecuted}
       />
     );
   }
 
   return (
-    <div className="app-shell showcase">
+    <div className={`app-shell showcase${railOpen ? ' has-rail' : ' rail-collapsed'}`}>
       <header className="app-header">
-        <div>
+        <div className="header-brand">
           <h1>{t('app.title')}</h1>
-          <p className="muted">{t('app.subtitle')}</p>
+          <p className="muted">
+            {t('app.subtitle')}
+            {' · '}
+            <strong>{t(`nav.${route.section}` as Parameters<Translator>[0])}</strong>
+          </p>
         </div>
         <div className="header-actions">
+          <button
+            type="button"
+            className="cmd-trigger"
+            onClick={() => setCmdOpen(true)}
+            aria-label={t('cmd.trigger')}
+          >
+            <Icon name="search" />
+            <span className="cmd-trigger-label">{t('cmd.trigger')}</span>
+            <span className="kbd">⌘K</span>
+          </button>
           {modelSource && (
             <span
               className={`chip model ${modelSource.kind === 'byo_env' ? 'info' : 'muted'}`}
@@ -479,6 +532,25 @@ export function App() {
             </span>
           )}
           <span className={`live-dot ${feed.loading ? 'pulse' : ''}`} title={t('app.autoRefresh')} />
+          <button
+            type="button"
+            className="ghost icon-btn"
+            onClick={refresh}
+            aria-label={t('header.refresh')}
+            title={t('header.refresh')}
+          >
+            <Icon name="refresh" />
+          </button>
+          <button
+            type="button"
+            className={`ghost rail-toggle-btn${railOpen ? ' active-toggle' : ''}`}
+            aria-expanded={railOpen}
+            aria-controls="right-rail"
+            onClick={toggleRail}
+          >
+            <Icon name="panelRight" />
+            <span className="rail-toggle-text">{t('rail.toggle')}</span>
+          </button>
           <button className="ghost" onClick={toggleLang}>
             {lang === 'en' ? '中文' : 'English'}
           </button>
@@ -497,46 +569,90 @@ export function App() {
       )}
       <div className="showcase-body">
         <nav className="side-nav" aria-label="sections">
-          {nav.map((group) => (
-            <div className="nav-group" key={group.group}>
-              <div className="nav-group-title">{group.group}</div>
-              {group.items.map((entry) => (
-                <button
-                  key={entry.id + (entry.moduleKey ?? '')}
-                  className={
-                    route.section === entry.id &&
-                    (!entry.moduleKey || entry.moduleKey === route.moduleKey)
-                      ? 'nav-item active'
-                      : 'nav-item'
-                  }
-                  onClick={() =>
-                    entry.commercial && entry.moduleKey
-                      ? openCommercialModule(entry.moduleKey)
-                      : go(entry.id)
-                  }
+          {nav.map((group) => {
+            const commercialGroup = group.items.every((entry) => entry.commercial);
+            const entries = group.items.map((entry) => (
+              <button
+                key={entry.id + (entry.moduleKey ?? '')}
+                className={
+                  route.section === entry.id &&
+                  (!entry.moduleKey || entry.moduleKey === route.moduleKey)
+                    ? 'nav-item active'
+                    : 'nav-item'
+                }
+                onClick={() =>
+                  entry.commercial && entry.moduleKey
+                    ? openCommercialModule(entry.moduleKey)
+                    : go(entry.id)
+                }
+              >
+                <Icon name={entry.icon} />
+                {entry.label}
+                {entry.commercial && (
+                  <span className="nav-lock" title={t('product.lock')}>
+                    <Icon name="lock" />
+                  </span>
+                )}
+                {entry.id === 'approvals' && pendingCount > 0 && (
+                  <span className="badge-count">{pendingCount}</span>
+                )}
+              </button>
+            ));
+            if (commercialGroup) {
+              // Not-yet-available modules stay reachable but do not crowd the
+              // primary navigation: collapsed unless one of them is open.
+              return (
+                <details
+                  className="nav-group nav-more"
+                  key={group.group}
+                  open={route.section === 'product'}
                 >
-                  <Icon name={entry.icon} />
-                  {entry.label}
-                  {entry.commercial && (
-                    <span className="nav-lock" title={t('product.lock')}>
-                      <Icon name="lock" />
-                    </span>
-                  )}
-                  {entry.id === 'approvals' && pendingCount > 0 && (
-                    <span className="badge-count">{pendingCount}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          ))}
+                  <summary>{t('nav.more')}</summary>
+                  {entries}
+                </details>
+              );
+            }
+            return (
+              <div className="nav-group" key={group.group}>
+                <div className="nav-group-title">{group.group}</div>
+                {entries}
+              </div>
+            );
+          })}
           <div className="nav-sep" />
           <a className="nav-item nav-link" href="/console">
             <Icon name="console" />
             {t('nav.console')} ↗
           </a>
         </nav>
-        <main className="app-main">{active}</main>
+        <main id="app-main-top" className="app-main">{active}</main>
+        <RightRail
+          t={t}
+          lang={lang}
+          section={route.section}
+          open={railOpen}
+          agents={feed.agents}
+          executions={feed.executions}
+          approvals={feed.approvals}
+          onClose={toggleRail}
+          onGo={go}
+          onOpenExecution={handleExecuted}
+          onOpenCommand={() => setCmdOpen(true)}
+        />
       </div>
+      <CommandPalette
+        t={t}
+        open={cmdOpen}
+        agents={feed.agents}
+        executions={feed.executions}
+        onClose={() => setCmdOpen(false)}
+        onNavigate={go}
+        onOpenEmployee={openEmployee}
+        onOpenExecution={handleExecuted}
+        onToggleLang={toggleLang}
+        onToggleRail={toggleRail}
+        onRefresh={refresh}
+      />
     </div>
   );
 }
