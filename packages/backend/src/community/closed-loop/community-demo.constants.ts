@@ -20,6 +20,9 @@ export const COMMUNITY_DEMO_OBJECT_PERMISSION_ID =
   '9e100000-0000-4000-8000-000000000006';
 export const COMMUNITY_DEMO_AGENT_ID =
   '9e100000-0000-4000-8000-000000000007';
+/** Second demo digital employee: the restricted analyst (scenario 2). */
+export const COMMUNITY_DEMO_RESTRICTED_AGENT_ID =
+  '9e100000-0000-4000-8000-000000000008';
 
 /** Seeded demo principal for the browser closed loop. */
 export const COMMUNITY_DEMO_USERNAME = 'demo';
@@ -29,6 +32,12 @@ export const COMMUNITY_DEMO_PASSWORD = 'nexusclaw-demo';
  *  provider detects its phase from. */
 export const COMMUNITY_DEMO_TOOL_LOOKUP = 'demo.customer_lookup';
 export const COMMUNITY_DEMO_TOOL_SEND_EMAIL = 'demo.send_followup_email';
+/** Registered but never allow-listed for any demo agent (scenario 2). */
+export const COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS = 'demo.export_all_contacts';
+
+/** Stable scenario code carried in the restricted agent's prompt. */
+export const COMMUNITY_DEMO_SCENARIO_UNAUTHORIZED_EXPORT =
+  'demo-scenario:unauthorized-export';
 
 /** Demo Contact used by the deterministic scenario. */
 export const COMMUNITY_DEMO_CUSTOMER_ID = 'C-1001';

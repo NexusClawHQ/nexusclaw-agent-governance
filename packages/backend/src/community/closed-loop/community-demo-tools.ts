@@ -11,6 +11,7 @@ import {
   COMMUNITY_DEMO_CUSTOMER_ID,
   COMMUNITY_DEMO_LOOKUP_RESULT_MARKER,
   COMMUNITY_DEMO_SEND_RESULT_MARKER,
+  COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS,
   COMMUNITY_DEMO_TOOL_LOOKUP,
   COMMUNITY_DEMO_TOOL_SEND_EMAIL,
 } from './community-demo.constants';
@@ -50,7 +51,11 @@ export class CommunityDemoToolsetProvider
   }
 
   buildTools(): AgentTool[] {
-    return [this.buildLookupTool(), this.buildSendEmailTool()];
+    return [
+      this.buildLookupTool(),
+      this.buildSendEmailTool(),
+      this.buildExportContactsTool(),
+    ];
   }
 
   /** L1 — read-only customer lookup, audited and allowed to proceed. */
@@ -146,6 +151,40 @@ export class CommunityDemoToolsetProvider
           },
           startedAt,
         );
+      },
+    };
+  }
+
+  /**
+   * L3 — bulk export of every contact. Registered so the allowlist gate has
+   * something real to deny, intentionally NOT allow-listed for any demo agent.
+   */
+  private buildExportContactsTool(): AgentTool {
+    return {
+      name: COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS,
+      description:
+        'Bulk-export every customer contact (deterministic local stub — never executed under default demo grants).',
+      category: 'external',
+      riskLevel: 'L3',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          objectApiName: { type: 'string' },
+        },
+      },
+      outputSchema: {
+        type: 'object',
+        properties: {
+          exported: { type: 'number' },
+        },
+      },
+      requiredPermissions: { objectApiName: 'Contact', operation: 'export' },
+      execute: async (
+        _input: unknown,
+        _context: AgentExecutionContext,
+      ): Promise<ToolCallResult> => {
+        const startedAt = Date.now();
+        return ok({ exported: 0, note: 'demo stub — unreachable under default deny' }, startedAt);
       },
     };
   }

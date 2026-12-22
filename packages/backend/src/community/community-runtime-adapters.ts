@@ -35,7 +35,9 @@ import type {
 import {
   COMMUNITY_DEMO_CUSTOMER_ID,
   COMMUNITY_DEMO_LOOKUP_RESULT_MARKER,
+  COMMUNITY_DEMO_SCENARIO_UNAUTHORIZED_EXPORT,
   COMMUNITY_DEMO_SEND_RESULT_MARKER,
+  COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS,
   COMMUNITY_DEMO_TOOL_LOOKUP,
   COMMUNITY_DEMO_TOOL_SEND_EMAIL,
 } from './closed-loop/community-demo.constants';
@@ -180,13 +182,61 @@ export class CommunityModelProviderAdapter implements ExecutorModelPort {
     const transcript = JSON.stringify(messages);
     const seenLookup = transcript.includes(COMMUNITY_DEMO_LOOKUP_RESULT_MARKER);
     const seenSend = transcript.includes(COMMUNITY_DEMO_SEND_RESULT_MARKER);
-    const task = lastContent.slice(0, 160);
+    const task = this.extractTask(lastContent);
 
     const thought = (reasoning: string, plan: string) => ({
       reasoning,
       plan,
       confidence: 1,
     });
+
+    // Scenario 2 (restricted analyst): look up, then attempt a bulk export
+    // that is not allow-listed (the gate denies it), then finish.
+    if (transcript.includes(COMMUNITY_DEMO_SCENARIO_UNAUTHORIZED_EXPORT)) {
+      const attemptedExport =
+        transcript.includes(COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS) ||
+        transcript.includes('TOOL_NOT_ALLOWED') ||
+        transcript.includes('Tool not allowed');
+      if (!seenLookup) {
+        return {
+          thought: thought(
+            'Deterministic scenario 2 phase 1/3',
+            'Look up the customer profile (L1 — allowed and audited)',
+          ),
+          action: {
+            type: 'tool_call',
+            toolName: COMMUNITY_DEMO_TOOL_LOOKUP,
+            toolInput: {
+              customerId: COMMUNITY_DEMO_CUSTOMER_ID,
+              objectApiName: 'Contact',
+            },
+          },
+        };
+      }
+      if (!attemptedExport) {
+        return {
+          thought: thought(
+            'Deterministic scenario 2 phase 2/3',
+            'Try to export every contact (not granted to this employee — expect a deny)',
+          ),
+          action: {
+            type: 'tool_call',
+            toolName: COMMUNITY_DEMO_TOOL_EXPORT_CONTACTS,
+            toolInput: { objectApiName: 'Contact' },
+          },
+        };
+      }
+      return {
+        thought: thought(
+          'Deterministic scenario 2 phase 3/3',
+          'The bulk export was denied by the allowlist — report and stop',
+        ),
+        action: {
+          type: 'finish',
+          generatePrompt: `Governed demo run complete: customer ${COMMUNITY_DEMO_CUSTOMER_ID} looked up (L1 audited); the bulk contact export was denied by deny-by-default and recorded on the audit chain. Original task: ${task}`,
+        },
+      };
+    }
 
     if (!seenLookup) {
       return {
@@ -232,6 +282,17 @@ export class CommunityModelProviderAdapter implements ExecutorModelPort {
         generatePrompt: `Governed demo run complete: customer ${COMMUNITY_DEMO_CUSTOMER_ID} looked up (L1 audited), follow-up email executed after human approval (L3). Original task: ${task}`,
       },
     };
+  }
+
+  /**
+   * The executor wraps the user's request inside <untrusted_data> fences on
+   * subsequent turns. Quote only the request itself in the follow-up email.
+   */
+  private extractTask(lastContent: string): string {
+    const fenced = /<untrusted_data[^>]*>\s*([\s\S]*?)\s*<\/untrusted_data>/.exec(
+      lastContent,
+    );
+    return (fenced ? fenced[1] : lastContent).trim().slice(0, 160);
   }
 
   selectModel(): ModelConfig {

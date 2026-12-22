@@ -24,7 +24,9 @@ import {
   COMMUNITY_DEMO_OBJECT_METADATA_ID,
   COMMUNITY_DEMO_OBJECT_PERMISSION_ID,
   COMMUNITY_DEMO_PASSWORD,
+  COMMUNITY_DEMO_RESTRICTED_AGENT_ID,
   COMMUNITY_DEMO_ROLE_ID,
+  COMMUNITY_DEMO_SCENARIO_UNAUTHORIZED_EXPORT,
   COMMUNITY_DEMO_SEED_ENV,
   COMMUNITY_DEMO_TOOL_LOOKUP,
   COMMUNITY_DEMO_TOOL_SEND_EMAIL,
@@ -205,6 +207,42 @@ export class CommunityDemoSeedService implements OnApplicationBootstrap {
     }
 
     await this.seedGrowthHistory(workspaceId);
+
+    if (
+      !(await this.agents.findOne({
+        where: { id: COMMUNITY_DEMO_RESTRICTED_AGENT_ID },
+      }))
+    ) {
+      await this.agents.insert({
+        id: COMMUNITY_DEMO_RESTRICTED_AGENT_ID,
+        workspaceId,
+        name: 'Restricted Analyst',
+        apiName: 'demo_restricted_analyst',
+        description:
+          'Demo digital employee with read-only customer lookup. It will try to bulk-export contacts, which is not in its allowlist — deny-by-default rejects the attempt and audits it.',
+        prompt: `You are a restricted demo analyst. Only the customer lookup tool is granted to you. [${COMMUNITY_DEMO_SCENARIO_UNAUTHORIZED_EXPORT}]`,
+        type: 'custom',
+        status: 'active',
+        isActive: true,
+        version: 1,
+        roleId: COMMUNITY_DEMO_ROLE_ID,
+        serviceUserId: COMMUNITY_DEMO_USER_ID,
+        guardrailRules: {
+          allowedTools: [COMMUNITY_DEMO_TOOL_LOOKUP],
+          sensitiveOps: [
+            {
+              objectApiName: '*',
+              operation: 'customer_lookup',
+              riskLevel: 'L1',
+              action: 'audit',
+              toolPattern: COMMUNITY_DEMO_TOOL_LOOKUP,
+              description:
+                'Read-only customer lookup — audited, allowed to proceed',
+            },
+          ],
+        },
+      });
+    }
 
     this.logger.log('Community demo seed ready (demo/nexusclaw-demo)');
   }
